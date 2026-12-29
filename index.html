@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111318">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MY DAY">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>MY DAY</title>
+  <style>
+    :root{color-scheme:dark;--bg:#111318;--panel:#1b1e26;--panel2:#222630;--text:#f3eee6;--muted:#a5a6ad;--gold:#d9b77c;--green:#78d6a0;--line:#343844}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 80% -10%,#34302a 0,transparent 42%),var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    .wrap{max-width:760px;margin:auto;padding:22px 18px calc(42px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 24px}.brand{font-weight:850;letter-spacing:.13em;font-size:23px}.date{font-size:12px;color:var(--gold);letter-spacing:.12em;text-transform:uppercase}
+    .hero{border:1px solid #4a4337;border-radius:22px;padding:22px;background:linear-gradient(135deg,#24232a,#171a21 70%);margin-bottom:18px}
+    .eyebrow{color:var(--gold);font-size:11px;letter-spacing:.16em;font-weight:700}.quote{font-family:Georgia,serif;font-size:clamp(25px,6vw,36px);line-height:1.16;margin:14px 0 12px}.quote-sub{color:var(--muted);font-size:14px;line-height:1.5}.quote-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+    button,select,input{font:inherit} button{border:0;border-radius:13px;padding:12px 15px;background:var(--gold);color:#171717;font-weight:700;cursor:pointer}button.secondary{background:#303541;color:var(--text);border:1px solid #454a56}button.ghost{background:transparent;color:var(--gold);border:1px solid #62543d}
+    .card{background:rgba(27,30,38,.94);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.section-head h2{font-size:17px;margin:0}.muted{color:var(--muted)}.progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:12px 0 8px}.track{height:7px;background:#353a46;border-radius:99px;overflow:hidden}.bar{height:100%;background:var(--green);width:0;transition:width .2s}
+    .task{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid #303541}.task:first-child{border-top:0}.task input{width:20px;height:20px;accent-color:var(--green);flex:none}.task .task-text{flex:1;min-width:0}.task.done .task-text{text-decoration:line-through;color:#858b97}.task small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.delete{background:transparent;color:#9298a5;padding:6px 8px;font-size:18px}
+    .add-row{display:flex;gap:8px;margin-top:14px}.add-row input,.field input,.field select{min-width:0;width:100%;padding:13px 12px;border-radius:12px;border:1px solid #414754;background:#11151c;color:var(--text)}.add-row input{flex:1}
+    .habit-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.habit{background:#242934;border:1px solid #343b48;border-radius:14px;padding:13px;display:flex;gap:10px;align-items:center}.habit input{accent-color:var(--green);width:18px;height:18px}.habit.done{opacity:.62;text-decoration:line-through}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field.full{grid-column:1/-1}.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .empty{color:var(--muted);font-size:14px;padding:10px 0}.footer{text-align:center;color:#747b87;font-size:11px;margin-top:24px;line-height:1.6}
+    @media(max-width:520px){.wrap{padding-left:14px;padding-right:14px}.habit-grid,.form-grid{grid-template-columns:1fr}.add-row{flex-wrap:wrap}.add-row input{flex-basis:100%}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="brand">MY DAY<span style="color:var(--gold)">.</span></div><div class="date" id="todayLabel"></div></header>
+  <section class="hero">
+    <div class="eyebrow" id="quoteCategory">THOUGHT OF THE DAY</div>
+    <div class="quote" id="quoteText">Твоя жизнь меняется не от обещаний себе, а от действий.</div>
+    <div class="quote-sub" id="quoteSub">Не нужно сделать всё сразу. Просто не бросай свой путь.</div>
+    <div class="quote-controls">
+      <button class="ghost" id="newQuote">Другая мысль</button>
+      <button class="secondary" id="moodQuote">По настроению</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Сегодня — твой день</h2><span class="muted" id="countLabel">0 из 0</span></div>
+    <div class="progress-meta"><span>Твой прогресс</span><span id="percentLabel">0%</span></div>
+    <div class="track"><div class="bar" id="progressBar"></div></div>
+    <div id="taskList"></div>
+    <div class="add-row"><input id="quickTask" placeholder="Добавить задачу..." maxlength="120"><button id="addTask">Добавить</button></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Ежедневные привычки</h2><span class="muted">Каждый день</span></div>
+    <div class="habit-grid" id="habitList"></div>
+    <div class="add-row"><input id="quickHabit" placeholder="Новая привычка..." maxlength="70"><button id="addHabit">Добавить</button></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h2>Новая задача</h2><span class="muted">Запланируй заранее</span></div>
+    <div class="form-grid">
+      <div class="field full"><label for="detailText">Что нужно сделать?</label><input id="detailText" placeholder="Например: позвонить клиенту"></div>
+      <div class="field"><label for="detailDate">Дата</label><input id="detailDate" type="date"></div>
+      <div class="field"><label for="detailTime">Время (необязательно)</label><input id="detailTime" type="time"></div>
+      <div class="field"><label for="detailRepeat">Повтор</label><select id="detailRepeat"><option value="once">Один раз</option><option value="daily">Каждый день</option></select></div>
+      <div class="field"><label for="detailPriority">Приоритет</label><select id="detailPriority"><option value="normal">Обычный</option><option value="high">Важный</option></select></div>
+    </div>
+    <div class="form-actions"><button id="saveDetailed">Сохранить задачу</button><button class="secondary" id="voiceBtn">🎙 Голосовой ввод</button></div>
+    <p class="muted" id="voiceStatus" style="font-size:12px;margin-bottom:0">На iPhone можно также использовать микрофон клавиатуры для диктовки.</p>
+  </section>
+  <div class="footer">MY DAY · Твои решения. Твой путь.<br>Данные хранятся на этом устройстве в браузере.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dateObj=new Date();$('todayLabel').textContent=dateObj.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+$('detailDate').value=today();
+const quotes=[
+ {cat:'DISCIPLINE',mood:'focus',q:'Дисциплина — это уважение к своему будущему.',s:'Сделай обещанное себе. Даже если сегодня не хочется.'},
+ {cat:'GROWTH',mood:'hope',q:'Большая жизнь складывается из маленьких смелых шагов.',s:'Не обесценивай то, что делаешь сегодня.'},
+ {cat:'COURAGE',mood:'hard',q:'Тебе не обязательно быть готовым. Начни — и окрепнешь в пути.',s:'Смелость часто приходит уже после первого шага.'},
+ {cat:'LIFE',mood:'hope',q:'Не откладывай жизнь до момента, когда всё станет идеально.',s:'Настоящее происходит прямо сейчас.'},
+ {cat:'FOCUS',mood:'focus',q:'Береги внимание: именно из него складывается твоя жизнь.',s:'Выбери главное и отдай ему сегодняшний день.'},
+ {cat:'RESILIENCE',mood:'hard',q:'Плохой день — это не плохая жизнь.',s:'Отдохни, соберись и продолжай. Не нужно побеждать каждый час.'},
+ {cat:'AMBITION',mood:'focus',q:'Мечта становится ближе, когда у неё появляется расписание.',s:'Преврати желание в конкретный следующий шаг.'},
+ {cat:'SELF-RESPECT',mood:'hope',q:'Стань человеком, на которого сам можешь положиться.',s:'Начни с одного обещания, которое сегодня выполнишь.'},
+ {cat:'PATIENCE',mood:'hard',q:'Не сравнивай свою середину пути с чужим результатом.',s:'У каждого свой темп. Продолжай строить своё.'},
+ {cat:'BEGIN AGAIN',mood:'hope',q:'Ты можешь начать заново столько раз, сколько потребуется.',s:'Главное — не путать паузу с капитуляцией.'}
+];
+let currentQuote=0;
+function showQuote(i){currentQuote=(i+quotes.length)%quotes.length;const q=quotes[currentQuote];$('quoteCategory').textContent=q.cat+' · THOUGHT OF THE DAY';$('quoteText').textContent='«'+q.q+'»';$('quoteSub').textContent=q.s}
+function dailyQuote(){const n=Math.floor(new Date(today()).getTime()/86400000);showQuote(Math.abs(n)%quotes.length)}
+$('newQuote').onclick=()=>showQuote(currentQuote+1);
+$('moodQuote').onclick=()=>{const mood=prompt('Какое сейчас настроение? Напиши: фокус, надежда или тяжело');if(!mood)return;const m=mood.toLowerCase();const key=m.includes('тяж')?'hard':m.includes('над')?'hope':'focus';const choices=quotes.map((q,i)=>q.mood===key?i:-1).filter(i=>i>=0);showQuote(choices[Math.floor(Math.random()*choices.length)])};
+dailyQuote();
+
+const load=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}};
+const save=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
+let tasks=load('myday_tasks',[]);
+let habits=load('myday_habits',[{id:crypto.randomUUID(),text:'Утренняя зарядка',doneDate:''},{id:crypto.randomUUID(),text:'Физическая активность',doneDate:''},{id:crypto.randomUUID(),text:'Развитие себя',doneDate:''}]);
+function visibleTasks(){return tasks.filter(t=>t.repeat==='daily'||t.date<=today()).sort((a,b)=>(a.priority==='high'?-1:0)-(b.priority==='high'?-1:0)||(a.time||'').localeCompare(b.time||''))}
+function render(){
+ const list=$('taskList');list.innerHTML='';const shown=visibleTasks();const done=shown.filter(t=>t.doneDate===today()).length;
+ $('countLabel').textContent=`${done} из ${shown.length}`;$('percentLabel').textContent=(shown.length?Math.round(done/shown.length*100):0)+'%';$('progressBar').style.width=(shown.length?done/shown.length*100:0)+'%';
+ if(!shown.length)list.innerHTML='<div class="empty">Пока нет задач. Добавь первую — начни с малого.</div>';
+ shown.forEach(t=>{const row=document.createElement('div');row.className='task'+(t.doneDate===today()?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.doneDate===today();cb.onchange=()=>{t.doneDate=cb.checked?today():'';save('myday_tasks',tasks);render()};const text=document.createElement('div');text.className='task-text';text.textContent=t.text;const meta=document.createElement('small');meta.textContent=[t.repeat==='daily'?'Каждый день':new Date(t.date+'T00:00:00').toLocaleDateString('ru-RU'),t.time,t.priority==='high'?'Важная задача':''].filter(Boolean).join(' · ');text.append(meta);const del=document.createElement('button');del.className='delete';del.textContent='×';del.title='Удалить';del.onclick=()=>{tasks=tasks.filter(x=>x.id!==t.id);save('myday_tasks',tasks);render()};row.append(cb,text,del);list.append(row)});
+ const hlist=$('habitList');hlist.innerHTML='';habits.forEach(h=>{const label=document.createElement('label');label.className='habit'+(h.doneDate===today()?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=h.doneDate===today();cb.onchange=()=>{h.doneDate=cb.checked?today():'';save('myday_habits',habits);render()};const span=document.createElement('span');span.textContent=h.text;const del=document.createElement('button');del.className='delete';del.textContent='×';del.onclick=e=>{e.preventDefault();habits=habits.filter(x=>x.id!==h.id);save('myday_habits',habits);render()};label.append(cb,span,del);hlist.append(label)});
+}
+function addTask(text,date=today(),time='',repeat='once',priority='normal'){text=text.trim();if(!text)return;tasks.push({id:crypto.randomUUID(),text,date,time,repeat,priority,doneDate:''});save('myday_tasks',tasks);render()}
+$('addTask').onclick=()=>{addTask($('quickTask').value);$('quickTask').value=''};
+$('quickTask').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTask').click()});
+$('addHabit').onclick=()=>{const text=$('quickHabit').value.trim();if(!text)return;habits.push({id:crypto.randomUUID(),text,doneDate:''});save('myday_habits',habits);$('quickHabit').value='';render()};
+$('quickHabit').addEventListener('keydown',e=>{if(e.key==='Enter')$('addHabit').click()});
+$('saveDetailed').onclick=()=>{const text=$('detailText').value.trim();if(!text){alert('Напиши, что нужно сделать.');return}addTask(text,$('detailDate').value||today(),$('detailTime').value,$('detailRepeat').value,$('detailPriority').value);$('detailText').value='';$('detailTime').value='';$('detailDate').value=today()};
+$('voiceBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('voiceStatus').textContent='Голосовой ввод через браузер здесь недоступен. Используй микрофон на клавиатуре iPhone — надиктуй задачу в поле.';return}const rec=new SR();rec.lang='ru-RU';rec.interimResults=false;rec.onstart=()=>$('voiceStatus').textContent='Слушаю…';rec.onresult=e=>{$('detailText').value=e.results[0][0].transcript;$('voiceStatus').textContent='Речь распознана. Проверь текст и сохрани задачу.'};rec.onerror=()=>$('voiceStatus').textContent='Не удалось распознать речь. Попробуй диктовку клавиатуры.';rec.start()};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
